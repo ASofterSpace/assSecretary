@@ -1992,8 +1992,18 @@ public class ServerRequestHandler extends WebServerRequestHandler {
 			StringBuilder weeklyHtmlStr = new StringBuilder();
 
 			if (emptyView) {
+				// get the KW number for a day of the middle of the week
+				Integer kwNum = DateUtils.getWeek(weekDays.get(3));
+				String kwNumStr = "?";
+				if (kwNum != null) {
+					// we like to call KW 1 in December KW 53 instead ^^
+					if ((kwNum == 1) && (month == 12)) {
+						kwNum = 53;
+					}
+					kwNumStr = ""+kwNum;
+				}
 				weeklyHtmlStr.append("<div style='padding: 0 0 0 12pt; position: relative;'>");
-				weeklyHtmlStr.append("<div class='kw_on_month_view'>KW:&nbsp;" + DateUtils.getWeek(today) + "</div>");
+				weeklyHtmlStr.append("<div class='kw_on_month_view'>KW:&nbsp;" + kwNumStr + "</div>");
 			}
 
 			for (Date day : weekDays) {
