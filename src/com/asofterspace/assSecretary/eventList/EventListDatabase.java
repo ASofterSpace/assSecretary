@@ -74,27 +74,28 @@ public class EventListDatabase {
 		// web accessor call is synchronous, as we assume that we are being called in a thread
 		// (e.g. by the startup task thread) anyway
 		String eventListBackupStr = WebAccessor.get(database.getEventListURL());
+		if ((eventListBackupStr != null) && !"".equals(eventListBackupStr)) {
+			try {
+				JSON newRoot = new JSON(eventListBackupStr);
 
-		try {
-			JSON newRoot = new JSON(eventListBackupStr);
+				if (!newRoot.equals(eventListBackupRoot)) {
+					eventListBackupRoot = newRoot;
+					String newLatestSlotStr = StrUtils.leftPad0(MathUtils.randomInteger(100), 2);
+					TextFile newBackupFile = new TextFile(
+						database.getEventListDirectory(),
+						BACKUP_PREFIX + newLatestSlotStr + ".json"
+					);
+					newBackupFile.saveContent(eventListBackupStr);
+					database.setEventListLatest(newLatestSlotStr);
+					database.save();
 
-			if (!newRoot.equals(eventListBackupRoot)) {
-				eventListBackupRoot = newRoot;
-				String newLatestSlotStr = StrUtils.leftPad0(MathUtils.randomInteger(100), 2);
-				TextFile newBackupFile = new TextFile(
-					database.getEventListDirectory(),
-					BACKUP_PREFIX + newLatestSlotStr + ".json"
-				);
-				newBackupFile.saveContent(eventListBackupStr);
-				database.setEventListLatest(newLatestSlotStr);
-				database.save();
+					initEventList();
+				}
 
-				initEventList();
+			} catch (JsonParseException e) {
+				System.out.println("Error while obtaining event list backup:");
+				System.out.println(e);
 			}
-
-		} catch (JsonParseException e) {
-			System.out.println("Error while obtaining event list backup:");
-			System.out.println(e);
 		}
 	}
 
